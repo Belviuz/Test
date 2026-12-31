@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xSEckSe+2n9z1DNQ1dJZsK57Feecqe/QDL8FwiNUql4='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hhcEaAdjbSK77mazQdI2QtzM9Aq0q4PL6k35JQe/cnk='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La mia contabilità</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
@@ -42,7 +42,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 #note{margin-bottom:14px;background:#3a2a00;color:#ffd479;font-size:16px}
 </style>
 <div class="wrap">
-<header class="top"><h1>Contabilità</h1><div class="tr"><button id="cfg" aria-label="Voci fisse"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button><div class="year"><button id="prev" aria-label="Anno precedente">‹</button><span id="year" class="num"></span><button id="next" aria-label="Anno successivo">›</button></div></div></header>
+<header class="top"><h1>Contabilità</h1><div class="tr"><button id="cfg" aria-label="Impostazioni"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button><div class="year"><button id="prev" aria-label="Anno precedente">‹</button><span id="year" class="num"></span><button id="next" aria-label="Anno successivo">›</button></div></div></header>
 <nav class="months" id="months" aria-label="Mesi"></nav>
 <div class="seg"><button id="vm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Mese</button><button id="vs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Spese</button><button id="va"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-6 4 3 7-8M4 21h16"/></svg>Anno</button><button id="vc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg>Carte</button></div>
 <p id="note" class="card" role="status" hidden></p>
@@ -99,10 +99,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 <section class="col" id="carte"><div class="card">
 <div class="fixb"><div><p class="dim" id="ct"></p><p class="big num" id="ctot"></p></div><div class="btns"><button class="add" id="addMv">Sposta denaro</button><button class="add fix" id="addAcc">+ Nuova carta</button></div></div>
 <div class="accs" id="accs"></div><div id="mvs" style="margin-top:14px"></div></div></section>
-</main>
-<section class="card" style="margin-top:14px"><h2>Backup</h2><p class="dim" style="margin:6px 0 14px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia in File o iCloud.</p>
-<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="add" id="exp">Salva una copia</button><button class="add" id="imp">Ripristina</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
-<section class="card" style="margin-top:14px"><h2>Aggiornamenti</h2><p class="dim" id="upt" role="status" style="margin:6px 0 14px">Versione 8. L’app cambia solo quando lo chiedi tu.</p><button class="add" id="upd">Cerca aggiornamenti</button></section></div>
+</main></div>
 <style>
 dialog{border:0;color:inherit;background:var(--card);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
 dialog::backdrop{background:#000a}@media(min-width:900px){dialog{margin:auto;border-radius:26px}}
@@ -138,6 +135,17 @@ form input:not([type=checkbox]){width:100%;min-height:54px;border:0;border-radiu
 <button class="go" id="save">Salva</button>
 <button type="button" class="del" id="del1"></button><button type="button" class="del" id="delAll">Elimina anche dai mesi successivi</button>
 </form></dialog>
+<style>
+.box{background:var(--up);border-radius:20px;padding:16px}.box h3{margin:0;font-size:18px}.box .add{background:#48484a}
+.nav{display:grid;grid-template-columns:42px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left}.nav b,.nav small{display:block}.nav small{font-size:14px;color:var(--dim)}.nav>span:last-child{font-size:24px;color:var(--dim)}
+</style>
+<dialog id="ssheet" aria-labelledby="sst"><div style="display:grid;gap:14px">
+<div class="head" style="margin:0"><h2 id="sst">Impostazioni</h2><button type="button" class="add" id="sclose">Fine</button></div>
+<button type="button" class="box nav" id="golist"><span class="ic" style="background:#0a84ff"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span><b>Voci fisse</b><small>Nomi, importi e quali vedere</small></span><span aria-hidden="true">›</span></button>
+<section class="box"><h3>Backup</h3><p class="dim" style="margin:6px 0 14px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia in File o iCloud.</p>
+<div class="btns"><button type="button" class="add" id="exp">Salva una copia</button><button type="button" class="add" id="imp">Ripristina</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
+<section class="box"><h3>Aggiornamenti</h3><p class="dim" id="upt" role="status" style="margin:6px 0 14px">Versione 9. L’app cambia solo quando lo chiedi tu.</p><button type="button" class="add" id="upd">Cerca aggiornamenti</button></section>
+</div></dialog>
 <dialog id="lsheet" aria-labelledby="lst"><div style="display:grid;gap:14px">
 <div class="head" style="margin:0"><h2 id="lst">Voci fisse</h2><button type="button" class="add" id="lclose">Fine</button></div>
 <div class="tabs"><button type="button" id="lo">Spese</button><button type="button" id="li">Entrate</button></div>
@@ -310,7 +318,7 @@ $('aform').onsubmit=async e=>{e.preventDefault();const n=$('aname').value.trim()
     if(!known(id))accs.push({id,kind:'acc',desc:n,cents:$('aneg').checked?-c:c,color:acol});if($('sheet').open){apick?.(id);pickAcc()}else toast('Salvato')}catch(x){$('aerr').textContent=fail(x);$('aerr').hidden=false}
   $('asave').disabled=false};
 $('adel').onclick=async()=>{const a=aedit;try{await col.doc(a.id).delete();$('asheet').close();toast('Carta eliminata, i movimenti restano',()=>put([a]).catch(e=>toast(fail(e))))}catch(x){$('aerr').textContent=fail(x);$('aerr').hidden=false}};
-$('desc').oninput=chips;$('mng').onclick=()=>openList(kind);$('cfg').onclick=()=>openList('out');$('lclose').onclick=()=>$('lsheet').close();$('tclose').onclick=()=>$('tsheet').close();
+$('desc').oninput=chips;$('mng').onclick=()=>openList(kind);$('cfg').onclick=()=>$('ssheet').showModal();$('sclose').onclick=()=>$('ssheet').close();$('golist').onclick=()=>openList('out');$('lclose').onclick=()=>$('lsheet').close();$('tclose').onclick=()=>$('tsheet').close();
 $('lo').onclick=()=>{side='out';manage()};$('li').onclick=()=>{side='in';manage()};$('lnew').onclick=()=>openTpl(null);
 const terr=t=>{$('terr').textContent=t;$('terr').hidden=!t};
 $('tform').onsubmit=async e=>{e.preventDefault();const t=tedit,n=$('tname').value.trim(),v=$('tamt').value.trim(),c=v?cents(v):0,bad=!n?'Scrivi un nome.':items(side).some(x=>low(x.desc)===low(n)&&(!t||low(x.desc)!==low(t.desc)))?'Hai già una voce con questo nome.':!(c>=0)?'Scrivi un importo valido, per esempio 25,50.':'';
@@ -346,13 +354,13 @@ $('exp').onclick=async()=>{
   const l=el('a');l.href=URL.createObjectURL(f);l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),60000);
 };
 $('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('ssheet').close();
   try{const a=clean(JSON.parse(await f.text()));if(!a.length)throw 0;const old=read(),k=new Set(a.map(r=>r.id));write([...old.filter(r=>!k.has(r.id)),...a]);toast('Backup ripristinato',()=>write(old))}catch{toast('Questo file non è un backup valido.')}};
 const sw=navigator.serviceWorker;if(sw&&!sw.controller)sw.register('sw.js').catch(()=>{});
 $('upd').onclick=async()=>{const say=t=>$('upt').textContent=t;if(!sw?.controller)return say('Chiudi e riapri l’app con internet attivo, poi riprova.');
   $('upd').disabled=true;say('Controllo…');
   const r=await new Promise(ok=>{const c=new MessageChannel(),t=setTimeout(()=>ok('errore'),20000);c.port1.onmessage=e=>{clearTimeout(t);ok(e.data)};sw.controller.postMessage('aggiorna',[c.port2])});
-  if(r==='nuovo'){say('Aggiornata. Riapro l’app…');setTimeout(()=>location.reload(),900)}else{$('upd').disabled=false;say(r==='uguale'?'Hai già l’ultima versione (8).':'Non riesco a controllare. Serve internet.')}};
+  if(r==='nuovo'){say('Aggiornata. Riapro l’app…');setTimeout(()=>location.reload(),900)}else{$('upd').disabled=false;say(r==='uguale'?'Hai già l’ultima versione (9).':'Non riesco a controllare. Serve internet.')}};
 }
 </script>
 </body></html>
