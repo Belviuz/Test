@@ -23,6 +23,8 @@ button{transition:transform .15s,background .2s}button:active{transform:scale(.9
 .wrap{max-width:1180px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top h1{font-size:32px;line-height:1.05;font-weight:700}
+.tr{display:flex;gap:8px}#cfg{width:44px;height:44px;border-radius:22px;background:#ffffff17;display:grid;place-items:center}#cfg svg{width:24px;height:24px}
+.top h1{font-size:clamp(25px,7.600vw,32px)}
 .year{display:flex;align-items:center;background:#ffffff17;border-radius:22px;font-weight:600}
 .year button{width:44px;font-size:24px;line-height:1;color:var(--fix)}
 .months{display:flex;gap:8px;overflow-x:auto;margin:14px -16px;padding:2px 16px;scrollbar-width:none}
@@ -39,7 +41,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 #note{margin-bottom:14px;background:#3a2a00;color:#ffd479;font-size:16px}
 </style>
 <div class="wrap">
-<header class="top"><h1>Contabilità</h1><div class="year"><button id="prev" aria-label="Anno precedente">‹</button><span id="year" class="num"></span><button id="next" aria-label="Anno successivo">›</button></div></header>
+<header class="top"><h1>Contabilità</h1><div class="tr"><button id="cfg" aria-label="Voci fisse"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button><div class="year"><button id="prev" aria-label="Anno precedente">‹</button><span id="year" class="num"></span><button id="next" aria-label="Anno successivo">›</button></div></div></header>
 <nav class="months" id="months" aria-label="Mesi"></nav>
 <div class="seg"><button id="vm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Mese</button><button id="vs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Spese</button><button id="va"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-6 4 3 7-8M4 21h16"/></svg>Anno</button><button id="vc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg>Carte</button></div>
 <p id="note" class="card" role="status" hidden></p>
@@ -115,23 +117,36 @@ form input:not([type=checkbox]){width:100%;min-height:54px;border:0;border-radiu
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--up);border-radius:16px;padding:6px 16px;min-height:50px;text-align:left;font-weight:600;font-size:16px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
 .chips button:has(svg){display:grid;grid-template-columns:22px 1fr;column-gap:10px;align-items:center}.chips svg{width:22px;height:22px;color:var(--ic)}.chips button:has(small) svg{grid-row:1/3}.chips [aria-pressed=true] svg{color:#000}
 .chips small{grid-column:2;display:block;font-size:14px;font-weight:400;color:var(--dim)}.chips button[aria-pressed=true]{background:var(--fix);color:#000}.chips button[aria-pressed=true] small{color:#000}
-.chips.rm button{box-shadow:inset 0 0 0 2px var(--out)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--up);border-radius:16px;padding:4px}.tabs button{border-radius:13px;font-weight:600}.tabs [aria-pressed=true]{background:#636366}
+.li{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border-top:1px solid var(--line)}.li .row{border:0}.li .row.wi{grid-template-columns:42px 1fr}.li.off .row{opacity:.5}.li .sw{padding:0;background:none;min-height:52px}
 #toast{position:fixed;z-index:6;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:#48484a;border-radius:18px;padding:6px 18px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 #toast button{color:#9cc8ff;font-weight:700}
 </style>
 <dialog id="sheet" aria-labelledby="st"><form id="form" novalidate>
 <div class="head" style="margin:0"><h2 id="st"></h2><button type="button" class="add" id="close">Annulla</button></div>
-<div id="pick"><div class="head"><span class="dim">Scegli una spesa fissa</span><button type="button" class="fix" id="mng">Modifica</button></div><div class="chips" id="chips"></div></div>
+<div id="pick"><div class="head"><span class="dim" id="pickt"></span><button type="button" class="fix" id="mng">Modifica elenco</button></div><div class="chips" id="chips"></div></div>
 <label>Importo in euro<input id="amt" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
 <div><p class="dim" id="at1" style="margin-bottom:8px"></p><div class="chips" id="ac1"></div></div>
 <div id="tow"><p class="dim" style="margin-bottom:8px">Verso</p><div class="chips" id="ac2"></div></div>
 <label id="descw">Descrizione<input id="desc" maxlength="80" autocomplete="off"></label>
 <label id="datew">Data<input id="date" type="date"></label>
-<label class="sw" id="fixw"><span>Spesa fissa<small class="dim" id="fixt" style="display:block;font-size:14px"></small></span><input id="fixed" type="checkbox"></label>
+<label class="sw" id="fixw"><span><span id="fixn"></span><small class="dim" id="fixt" style="display:block;font-size:14px"></small></span><input id="fixed" type="checkbox"></label>
 <label class="sw" id="repw"><span id="rept"></span><input id="rep" type="checkbox"></label>
 <p id="err" class="out" role="alert" hidden></p>
 <button class="go" id="save">Salva</button>
 <button type="button" class="del" id="del1"></button><button type="button" class="del" id="delAll">Elimina anche dai mesi successivi</button>
+</form></dialog>
+<dialog id="lsheet" aria-labelledby="lst"><div style="display:grid;gap:14px">
+<div class="head" style="margin:0"><h2 id="lst">Voci fisse</h2><button type="button" class="add" id="lclose">Fine</button></div>
+<div class="tabs"><button type="button" id="lo">Spese</button><button type="button" id="li">Entrate</button></div>
+<p class="dim">Tocca una voce per cambiare nome o importo. L’interruttore decide se la vedi quando aggiungi un movimento.</p>
+<div id="litems"></div><p id="lerr" class="out" role="alert" hidden></p><button type="button" class="go" id="lnew"></button></div></dialog>
+<dialog id="tsheet" aria-labelledby="tst"><form id="tform" novalidate>
+<div class="head" style="margin:0"><h2 id="tst"></h2><button type="button" class="add" id="tclose">Annulla</button></div>
+<label>Nome<input id="tname" maxlength="80" autocomplete="off"></label>
+<label>Importo abituale, se vuoi<input id="tamt" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+<label class="sw" id="trenw"><span>Cambia nome anche nei movimenti già inseriti</span><input id="tren" type="checkbox"></label>
+<p id="terr" class="out" role="alert" hidden></p><button class="go" id="tsave">Salva</button><button type="button" class="del" id="tdel">Elimina voce</button>
 </form></dialog>
 <dialog id="asheet" aria-labelledby="ast"><form id="aform" novalidate>
 <div class="head" style="margin:0"><h2 id="ast"></h2><button type="button" class="add" id="aclose">Annulla</button></div>
@@ -159,10 +174,12 @@ const colOf=a=>a.id==='cash'?7:Number.isInteger(a.color)&&COL[a.color]?a.color:M
 const now=new Date();
 // Si parte dal 2027, l'anno scelto per iniziare.
 const S={y:Math.max(2027,now.getFullYear()),m:now.getFullYear()<2027?0:now.getMonth(),v:'mese'};
-const PRE=['Affitto','Mutuo','Luce','Gas','Acqua','Internet','Telefono','Abbonamenti','Assicurazione','Palestra'];
-let rows=[],tpls=[],accs=[{id:'cash',kind:'acc',desc:'Contanti',cents:0}],rm=false,A=null,B=null,aedit=null,apick=null,col=null,ready=false,edit=null,kind='out',undo=null,tid;
+const PRE={out:['Affitto','Mutuo','Luce','Gas','Acqua','Internet','Telefono','Abbonamenti','Assicurazione','Palestra'],in:['Stipendio','Pensione','Affitti ricevuti','Assegno familiare','Rimborsi','Bonus']};
+let rows=[],tpls=[],accs=[{id:'cash',kind:'acc',desc:'Contanti',cents:0}],side='out',tedit=null,A=null,B=null,aedit=null,apick=null,col=null,ready=false,edit=null,kind='out',undo=null,tid;
 const mine=(y,m)=>rows.filter(r=>r.date.startsWith(y+'-'+p2(m+1)));
-const low=t=>t.trim().toLowerCase();
+const low=t=>t.trim().toLowerCase(),sd=t=>t.side==='in'?'in':'out',isPre=(k,t)=>PRE[k].some(p=>low(p)===low(t.pre||t.desc));
+// Voci di un lato: quelle salvate più le proposte non ancora toccate.
+const items=k=>{const a=tpls.filter(t=>sd(t)===k),h=new Set(a.flatMap(t=>[low(t.desc),low(t.pre||'')]));return[...a,...(PRE[k]||[]).filter(p=>!h.has(low(p))).map(p=>({kind:'tpl',side:k,desc:p,pre:p,cents:0}))]};
 // Divide i movimenti dalle spese fisse salvate nell'elenco (kind 'tpl').
 function take(a){rows=a.filter(r=>typeof r.date==='string'&&Number.isFinite(r.cents)&&['in','out','mv'].includes(r.kind)).map(r=>({...r,desc:String(r.desc??'')}));tpls=a.filter(r=>r.kind==='tpl'&&r.desc&&Number.isFinite(r.cents)).map(r=>({...r,desc:String(r.desc)})).sort((x,y)=>x.desc.localeCompare(y.desc,'it'));
   const c=a.filter(r=>r.kind==='acc'&&Number.isFinite(r.cents)).map(r=>({...r,desc:String(r.desc||'Carta')}));accs=[c.find(r=>r.id==='cash')||{id:'cash',kind:'acc',desc:'Contanti',cents:0},...c.filter(r=>r.id!=='cash').sort((x,y)=>x.desc.localeCompare(y.desc,'it'))]}
@@ -196,7 +213,7 @@ function toast(t,fn){clearTimeout(tid);$('tt').textContent=t;$('tu').hidden=!fn;
 
 function list(box,k){
   const a=mine(S.y,S.m).filter(r=>r.kind===k).sort((x,y)=>!!y.noday-!!x.noday||(x.date<y.date?1:x.date>y.date?-1:x.id<y.id?-1:1));
-  box.replaceChildren(...(a.length?a.map(r=>{const b=el('button','row wi',tileIc(k,r.desc),el('b','',r.desc||(k==='in'?'Entrata':'Spesa')),el('span','num '+k,eur(r.cents)),el('small','',(aname(r.acc)?aname(r.acc)+' · ':'')+(r.noday?'Spesa fissa':+r.date.slice(8)+' '+M[S.m].toLowerCase()+(r.fixed?' · Fissa':''))));b.onclick=()=>open(k,r);return b}):[el('p','empty dim',!ready?'Carico i dati…':k==='in'?'Nessuna entrata in questo mese.':'Nessuna spesa in questo mese.')]));
+  box.replaceChildren(...(a.length?a.map(r=>{const b=el('button','row wi',tileIc(k,r.desc),el('b','',r.desc||(k==='in'?'Entrata':'Spesa')),el('span','num '+k,eur(r.cents)),el('small','',(aname(r.acc)?aname(r.acc)+' · ':'')+(r.noday?(k==='in'?'Entrata fissa':'Spesa fissa'):+r.date.slice(8)+' '+M[S.m].toLowerCase()+(r.fixed?' · Fissa':''))));b.onclick=()=>open(k,r);return b}):[el('p','empty dim',!ready?'Carico i dati…':k==='in'?'Nessuna entrata in questo mese.':'Nessuna spesa in questo mese.')]));
 }
 // Spese raggruppate per nome, dalla più alta, con la quota sul totale.
 function group(box,a){
@@ -218,8 +235,8 @@ function draw(){
 function render(){
   $('year').textContent=S.y;$('cols').dataset.v=S.v;$('vm').setAttribute('aria-pressed',S.v==='mese');$('vs').setAttribute('aria-pressed',S.v==='spese');$('va').setAttribute('aria-pressed',S.v==='anno');$('vc').setAttribute('aria-pressed',S.v==='carte');
   [...$('months').children].forEach((b,m)=>b.setAttribute('aria-pressed',m===S.m));
-  cards();
-  for(const b of['addIn','addOut','addMv','addAcc'])$(b).disabled=!ready;
+  cards();if($('lsheet').open)manage();if($('sheet').open)chips();
+  for(const b of['addIn','addOut','addMv','addAcc','cfg'])$(b).disabled=!ready;
   list($('listIn'),'in');list($('listOut'),'out');
   const c=calc(mine(S.y,S.m));$('mt').textContent='Riepilogo di '+M[S.m].toLowerCase();
   
@@ -235,25 +252,34 @@ function render(){
 const show=()=>{const n=$('months'),b=n.children[S.m];n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2};
 const ser=()=>edit?.series?rows.filter(r=>r.series===edit.series&&r.date>edit.date):[];
 function chips(){
-  const on=low($('desc').value),done=new Set(mine(S.y,S.m).filter(r=>r.fixed).map(r=>low(r.desc))),have=new Set(tpls.map(t=>low(t.desc)));
-  $('pick').hidden=kind!=='out'||!!edit;$('mng').hidden=!tpls.length;if(!tpls.length)rm=false;$('mng').textContent=rm?'Fine':'Modifica';$('chips').classList.toggle('rm',rm);
-  const a=rm?tpls:[...tpls,...PRE.filter(p=>!have.has(low(p))).map(desc=>({desc}))];
-  $('chips').replaceChildren(...a.map(t=>{const b=el('button','',t.desc),k=low(t.desc),info=rm?'Togli dall’elenco':[t.cents?eur(t.cents):'',done.has(k)?'già inserita':''].filter(Boolean).join(' · ');
-    {const[d,c]=icon('out',t.desc);b.textContent='';b.innerHTML=svg(d);b.style.setProperty('--ic',({'#0a84ff':'#64a8ff','#b88600':'#ffd60a','#0284a8':'#5ac8fa','#2563c9':'#64a8ff','#1f9d47':'#30d158'})[c]||'#ff9f7a');b.append(el('span','',t.desc))}
-    if(info)b.append(el('small','',info));b.type='button';if(!rm)b.setAttribute('aria-pressed',$('fixed').checked&&on===k);
-    b.onclick=async()=>{if(rm){try{await col.doc(t.id).delete();chips()}catch(e){$('err').textContent=fail(e);$('err').hidden=false}return}
-      $('desc').value=t.desc;$('amt').value=t.cents?(t.cents/100).toFixed(2).replace('.',','):'';if(known(t.acc)){A=t.acc;pickAcc()}$('fixed').checked=true;$('err').hidden=true;toggles();if(!t.cents)$('amt').focus()};return b}));
+  const on=low($('desc').value),done=new Set(mine(S.y,S.m).filter(r=>r.fixed&&r.kind===kind).map(r=>low(r.desc)));
+  $('pick').hidden=kind==='mv'||!!edit;if($('pick').hidden)return;$('pickt').textContent=kind==='in'?'Scegli un’entrata fissa':'Scegli una spesa fissa';
+  $('chips').replaceChildren(...items(kind).filter(t=>!t.hidden).map(t=>{const b=el('button'),k=low(t.desc),info=[t.cents?eur(t.cents):'',done.has(k)?'già inserita':''].filter(Boolean).join(' · '),[d,c]=icon(kind,t.desc);
+    b.type='button';b.innerHTML=svg(d);b.style.setProperty('--ic',({'#0a84ff':'#64a8ff','#b88600':'#ffd60a','#0284a8':'#5ac8fa','#2563c9':'#64a8ff','#1f9d47':'#30d158','#1a8f4a':'#30d158'})[c]||'#ff9f7a');b.append(el('span','',t.desc));
+    if(info)b.append(el('small','',info));b.setAttribute('aria-pressed',$('fixed').checked&&on===k);
+    b.onclick=()=>{$('desc').value=t.desc;$('amt').value=t.cents?(t.cents/100).toFixed(2).replace('.',','):'';if(known(t.acc)){A=t.acc;pickAcc()}$('fixed').checked=true;$('err').hidden=true;toggles();if(!t.cents)$('amt').focus()};return b}));
 }
-function toggles(){const o=kind==='out',fx=o&&$('fixed').checked;$('datew').hidden=fx;$('fixt').textContent=fx?'Senza data, vale per '+M[S.m].toLowerCase()+' '+S.y:'';chips();$('fixw').hidden=!o;const later=ser().length;$('repw').hidden=!o||!$('fixed').checked||(edit&&!later);$('rept').textContent=edit?'Modifica anche i mesi successivi':'Ripeti ogni mese fino a dicembre'}
+function manage(){
+  $('lo').setAttribute('aria-pressed',side==='out');$('li').setAttribute('aria-pressed',side==='in');$('lnew').textContent=side==='in'?'+ Nuova entrata fissa':'+ Nuova spesa fissa';
+  $('litems').replaceChildren(...items(side).map(t=>{
+    const b=el('button','row wi',tileIc(side,t.desc),el('b','',t.desc),el('small','',t.cents?eur(t.cents):'Importo libero')),i=el('input'),l=el('label','sw',i),d=el('div','li'+(t.hidden?' off':''),b,l);
+    i.type='checkbox';i.checked=!t.hidden;i.setAttribute('aria-label','Mostra '+t.desc);b.type='button';b.onclick=()=>openTpl(t);
+    i.onchange=async()=>{i.disabled=true;$('lerr').hidden=true;try{await put([{...t,id:t.id||col.doc().id,hidden:!i.checked}])}catch(e){i.checked=!i.checked;$('lerr').textContent=fail(e);$('lerr').hidden=false}i.disabled=false};
+    return d}));
+}
+const same=t=>t?rows.filter(r=>r.fixed&&r.kind===side&&low(r.desc)===low(t.desc)):[];
+function openTpl(t){tedit=t;$('tst').textContent=t?'Modifica '+t.desc:side==='in'?'Nuova entrata fissa':'Nuova spesa fissa';$('tname').value=t?.desc||'';$('tname').placeholder=side==='in'?'Es. Ripetizioni':'Es. Netflix';$('tamt').value=t?.cents?(t.cents/100).toFixed(2).replace('.',','):'';$('tren').checked=true;$('trenw').hidden=!same(t).length;$('terr').hidden=true;$('tdel').hidden=!t||isPre(side,t);$('tsheet').showModal();if(!t)$('tname').focus()}
+function openList(k){side=k;$('lerr').hidden=true;manage();$('lsheet').showModal()}
+function toggles(){const o=kind!=='mv',fx=o&&$('fixed').checked;$('datew').hidden=fx;$('fixn').textContent=kind==='in'?'Entrata fissa':'Spesa fissa';$('fixt').textContent=fx?'Senza data, vale per '+M[S.m].toLowerCase()+' '+S.y:'';chips();$('fixw').hidden=!o;const later=ser().length;$('repw').hidden=!o||!$('fixed').checked||(edit&&!later);$('rept').textContent=edit?'Modifica anche i mesi successivi':'Ripeti ogni mese fino a dicembre'}
 function open(k,r,d){
-  kind=k;edit=r||null;rm=false;
+  kind=k;edit=r||null;
   A=d?d.A:r?(known(r.acc)?r.acc:null):known(last)?last:'cash';B=d?d.B:r?(known(r.to)?r.to:null):null;if(k==='mv'&&!r&&!d){if(A==='cash'&&accs[1])A=accs[1].id;B='cash'}
   $('descw').hidden=k==='mv';pickAcc();const t=new Date(),cur=t.getFullYear()===S.y&&t.getMonth()===S.m;
   $('st').textContent=k==='mv'?(r?'Modifica spostamento':'Sposta denaro'):r?(k==='in'?'Modifica entrata':'Modifica spesa'):(k==='in'?'Nuova entrata':'Nuova spesa');
   $('amt').value=d?d.a:r?(r.cents/100).toFixed(2).replace('.',','):'';$('desc').value=d?d.d:r?r.desc:'';$('desc').placeholder=k==='in'?'Es. Stipendio':'Es. Affitto';
   $('date').value=d?d.t:r?r.date:`${S.y}-${p2(S.m+1)}-${p2(cur?t.getDate():1)}`;$('fixed').checked=d?d.f:!!r?.fixed;$('rep').checked=d?d.r:false;
   $('err').hidden=true;$('del1').hidden=!r;const later=ser().length;$('del1').textContent=later?'Elimina solo questa':'Elimina';$('delAll').hidden=!later;toggles();
-  if(!$('sheet').open)$('sheet').showModal();if(!r&&k!=='out')$('amt').focus();
+  if(!$('sheet').open)$('sheet').showModal();if(!r&&k==='mv')$('amt').focus();
 }
 const cents=s=>{s=s.replace(/[€\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return/^\d+(\.\d{0,2})?$/.test(s)?Math.round(+s*100):NaN};
 const body=({id,...r})=>r,at=(d,m)=>{const y=+d.slice(0,4);return`${y}-${p2(m+1)}-${p2(Math.min(+d.slice(8),new Date(y,m+1,0).getDate()))}`};
@@ -261,13 +287,13 @@ const fail=e=>e?.code==='quota_exceeded'?'Lo spazio è pieno: elimina qualche mo
 async function put(a){for(const r of a)await col.doc(r.id).set(body(r))}
 async function drop(a){try{for(const r of a)await col.doc(r.id).delete();$('sheet').close();toast(a.length>1?a.length+' movimenti eliminati':'Movimento eliminato',()=>put(a).catch(e=>toast(fail(e))))}catch(e){$('err').textContent=fail(e);$('err').hidden=false}}
 $('form').onsubmit=async e=>{
-  e.preventDefault();const c=cents($('amt').value),fixed=kind==='out'&&$('fixed').checked,date=fixed?`${S.y}-${p2(S.m+1)}-01`:$('date').value,name=$('desc').value.trim(),bad=!(c>0)?'Scrivi un importo valido, per esempio 25,50.':!/^\d{4}-\d\d-\d\d$/.test(date)?'Scegli una data.':fixed&&!name?'Dai un nome alla spesa fissa.':kind==='mv'&&(!A||!B)?'Scegli da dove e verso dove.':kind==='mv'&&A===B?'Scegli due carte diverse.':'';
+  e.preventDefault();const c=cents($('amt').value),fixed=kind!=='mv'&&$('fixed').checked,date=fixed?`${S.y}-${p2(S.m+1)}-01`:$('date').value,name=$('desc').value.trim(),bad=!(c>0)?'Scrivi un importo valido, per esempio 25,50.':!/^\d{4}-\d\d-\d\d$/.test(date)?'Scegli una data.':fixed&&!name?(kind==='in'?'Dai un nome all’entrata fissa.':'Dai un nome alla spesa fissa.'):kind==='mv'&&(!A||!B)?'Scegli da dove e verso dove.':kind==='mv'&&A===B?'Scegli due carte diverse.':'';
   $('err').hidden=!bad;$('err').textContent=bad;if(bad)return;
   const rep=fixed&&$('rep').checked,r={kind,cents:c,desc:name,date,fixed,noday:fixed,acc:A,to:kind==='mv'?B:null,series:edit?.series||null},out=[];
   if(edit){out.push({...r,id:edit.id});if(rep)for(const q of ser())out.push({...r,id:q.id,date:at(q.date.slice(0,8)+date.slice(8),+q.date.slice(5,7)-1)})}
   else{const m0=+date.slice(5,7)-1;if(rep)r.series=col.doc().id;for(let m=m0;m<=(rep?11:m0);m++)out.push({...r,id:col.doc().id,date:at(date,m)})}
-  const n=out.length,old=tpls.find(t=>low(t.desc)===low(name));
-  if(fixed&&(!old||!edit&&(old.cents!==c||old.acc!==A)))out.push({id:old?.id||col.doc().id,kind:'tpl',desc:old?.desc||name,cents:c,acc:A});
+  const n=out.length,old=items(kind).find(t=>low(t.desc)===low(name));
+  if(fixed&&(!old?.id||!edit&&(old.cents!==c||old.acc!==A)))out.push({...old,id:old?.id||col.doc().id,kind:'tpl',side:kind,desc:old?.desc||name,cents:c,acc:A});
   if(A&&kind!=='mv')try{localStorage.setItem('contabilita-carta',last=A)}catch{}
   $('save').disabled=true;$('save').textContent='Salvo…';
   try{await put(out);$('sheet').close();S.y=+date.slice(0,4);S.m=+date.slice(5,7)-1;render();show();toast(n>1?`Salvato in ${n} mesi`:'Salvato')}
@@ -282,7 +308,14 @@ $('aform').onsubmit=async e=>{e.preventDefault();const n=$('aname').value.trim()
     if(!known(id))accs.push({id,kind:'acc',desc:n,cents:$('aneg').checked?-c:c,color:acol});if($('sheet').open){apick?.(id);pickAcc()}else toast('Salvato')}catch(x){$('aerr').textContent=fail(x);$('aerr').hidden=false}
   $('asave').disabled=false};
 $('adel').onclick=async()=>{const a=aedit;try{await col.doc(a.id).delete();$('asheet').close();toast('Carta eliminata, i movimenti restano',()=>put([a]).catch(e=>toast(fail(e))))}catch(x){$('aerr').textContent=fail(x);$('aerr').hidden=false}};
-$('desc').oninput=chips;$('mng').onclick=()=>{rm=!rm;chips()};
+$('desc').oninput=chips;$('mng').onclick=()=>openList(kind);$('cfg').onclick=()=>openList('out');$('lclose').onclick=()=>$('lsheet').close();$('tclose').onclick=()=>$('tsheet').close();
+$('lo').onclick=()=>{side='out';manage()};$('li').onclick=()=>{side='in';manage()};$('lnew').onclick=()=>openTpl(null);
+const terr=t=>{$('terr').textContent=t;$('terr').hidden=!t};
+$('tform').onsubmit=async e=>{e.preventDefault();const t=tedit,n=$('tname').value.trim(),v=$('tamt').value.trim(),c=v?cents(v):0,bad=!n?'Scrivi un nome.':items(side).some(x=>low(x.desc)===low(n)&&(!t||low(x.desc)!==low(t.desc)))?'Hai già una voce con questo nome.':!(c>=0)?'Scrivi un importo valido, per esempio 25,50.':'';
+  terr(bad);if(bad)return;const pre=t?.pre||(t&&isPre(side,t)?t.desc:null),ren=t&&n!==t.desc&&$('tren').checked?same(t).map(r=>({...r,desc:n})):[];$('tsave').disabled=true;
+  try{await put([{...t,id:t?.id||col.doc().id,kind:'tpl',side,desc:n,cents:c,pre,hidden:!!t?.hidden,acc:t?.acc||null},...ren]);if($('sheet').open&&t&&low($('desc').value)===low(t.desc))$('desc').value=n;$('tsheet').close();manage();if($('sheet').open)chips()}catch(x){terr(fail(x))}
+  $('tsave').disabled=false};
+$('tdel').onclick=async()=>{try{await col.doc(tedit.id).delete();$('tsheet').close();manage();if($('sheet').open)chips()}catch(x){terr(fail(x))}};
 $('close').onclick=()=>$('sheet').close();$('fixed').onchange=toggles;
 $('del1').onclick=()=>drop([edit]);$('delAll').onclick=()=>drop([edit,...ser()]);
 $('tu').onclick=()=>{$('toast').hidden=true;undo?.()};
@@ -299,7 +332,7 @@ const ro=new ResizeObserver(draw);ro.observe($('chart'));
 
 // Dati solo su questo dispositivo, in localStorage.
 const KEY='contabilita-v1',valid=r=>r&&/^[\w-]+$/.test(r.id)&&(r.kind==='tpl'||r.kind==='acc'?!!r.desc&&Number.isFinite(r.cents):/^\d{4}-\d\d-\d\d$/.test(r.date)&&Number.isFinite(r.cents)&&['in','out','mv'].includes(r.kind));
-const clean=a=>a.filter(valid).map(r=>r.kind==='tpl'||r.kind==='acc'?{id:r.id,kind:r.kind,cents:r.cents,desc:String(r.desc),acc:r.acc||null,color:Number.isInteger(r.color)?r.color:null}:({id:r.id,kind:r.kind,cents:r.cents,desc:String(r.desc??''),date:r.date,fixed:!!r.fixed,noday:!!r.noday,acc:r.acc||null,to:r.to||null,series:r.series||null}));
+const clean=a=>a.filter(valid).map(r=>r.kind==='tpl'||r.kind==='acc'?{id:r.id,kind:r.kind,cents:r.cents,desc:String(r.desc),acc:r.acc||null,color:Number.isInteger(r.color)?r.color:null,side:r.side==='in'?'in':'out',hidden:!!r.hidden,pre:r.pre?String(r.pre):null}:({id:r.id,kind:r.kind,cents:r.cents,desc:String(r.desc??''),date:r.date,fixed:!!r.fixed,noday:!!r.noday,acc:r.acc||null,to:r.to||null,series:r.series||null}));
 const read=()=>clean(JSON.parse(localStorage.getItem(KEY)||'[]')),write=a=>{localStorage.setItem(KEY,JSON.stringify(a));take(a);render()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 col={doc:(id=uid())=>({id,set:async v=>write([...read().filter(r=>r.id!==id),{...v,id}]),delete:async()=>write(read().filter(r=>r.id!==id))})};
