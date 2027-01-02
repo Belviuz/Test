@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hhcEaAdjbSK77mazQdI2QtzM9Aq0q4PL6k35JQe/cnk='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZogLafxW8TVpnMzE13qkIG+37+WbCdoCpXsA5bjkntc='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La mia contabilità</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
@@ -58,12 +58,16 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 <style>
 .hero{background:linear-gradient(145deg,#12805f,#0a4d44);border-radius:30px;padding:22px;box-shadow:inset 0 1px #ffffff33}
 .hero .dim{color:#e6fff6}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.two div{background:#0000002e;border-radius:18px;padding:14px;font-size:15px}.two b{display:block;font-size:clamp(18px,5.400vw,26px);line-height:1.25;letter-spacing:-.02em}
+.wal{background:#00000073;border-radius:18px;padding:14px;margin-top:16px}.wbar{display:flex;gap:3px;height:12px;margin:10px 0 6px;border-radius:6px;overflow:hidden;background:#ffffff1f}
+.wbar i{min-width:6px;background:var(--c1);box-shadow:inset 0 0 0 1px #ffffff40}
+.wr{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:16px}.wr b{font-weight:500;overflow-wrap:anywhere}.wr strong{font-weight:600}
+.wr>span:first-child{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--c1);box-shadow:inset 0 0 0 1px #ffffff59}.wr svg{width:19px;height:19px}
 .hero #hp{margin-top:10px}.bal{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff33;font-weight:600}.bal b{font-size:28px;letter-spacing:-.02em}
 .track{height:12px;border-radius:6px;background:#0005;overflow:hidden}.track i{display:block;height:100%;border-radius:6px;background:#fff;transition:width .4s}
 .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px #ffffff40}.ic svg{width:23px;height:23px}
 </style>
 <section class="col" id="mese">
-<div class="hero"><h2 id="mt"></h2><div class="two"><div>Totale entrate<b class="num" id="hi"></b></div><div>Totale uscite<b class="num" id="ho"></b></div></div><div class="track"><i id="hbar"></i></div><p class="dim" id="hp"></p><div class="bal"><span>Saldo del mese</span><b class="num" id="hb"></b></div></div>
+<div class="hero"><h2 id="mt"></h2><div class="two"><div>Totale entrate<b class="num" id="hi"></b></div><div>Totale uscite<b class="num" id="ho"></b></div></div><div class="track"><i id="hbar"></i></div><p class="dim" id="hp"></p><div class="bal"><span>Saldo del mese</span><b class="num" id="hb"></b></div><div class="wal"><p class="dim" id="wt"></p><div class="wbar" id="wbar" aria-hidden="true"></div><div id="wlist"></div></div></div>
 <div class="card"><div class="head"><h2>Entrate</h2><button class="add in" id="addIn">+ Aggiungi</button></div><div id="listIn"></div></div>
 <div class="card"><div class="head"><h2>Spese</h2><button class="add out" id="addOut">+ Aggiungi</button></div><div id="listOut"></div></div>
 </section>
@@ -144,7 +148,7 @@ form input:not([type=checkbox]){width:100%;min-height:54px;border:0;border-radiu
 <button type="button" class="box nav" id="golist"><span class="ic" style="background:#0a84ff"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span><b>Voci fisse</b><small>Nomi, importi e quali vedere</small></span><span aria-hidden="true">›</span></button>
 <section class="box"><h3>Backup</h3><p class="dim" style="margin:6px 0 14px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia in File o iCloud.</p>
 <div class="btns"><button type="button" class="add" id="exp">Salva una copia</button><button type="button" class="add" id="imp">Ripristina</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
-<section class="box"><h3>Aggiornamenti</h3><p class="dim" id="upt" role="status" style="margin:6px 0 14px">Versione 9. L’app cambia solo quando lo chiedi tu.</p><button type="button" class="add" id="upd">Cerca aggiornamenti</button></section>
+<section class="box"><h3>Aggiornamenti</h3><p class="dim" id="upt" role="status" style="margin:6px 0 14px">Versione 10. L’app cambia solo quando lo chiedi tu.</p><button type="button" class="add" id="upd">Cerca aggiornamenti</button></section>
 </div></dialog>
 <dialog id="lsheet" aria-labelledby="lst"><div style="display:grid;gap:14px">
 <div class="head" style="margin:0"><h2 id="lst">Voci fisse</h2><button type="button" class="add" id="lclose">Fine</button></div>
@@ -198,13 +202,18 @@ let last=null;try{last=localStorage.getItem('contabilita-carta')}catch{}
 // Entrate e uscite di una carta in un gruppo di movimenti; id null = movimenti senza carta.
 const flow=(id,a)=>{let i=0,o=0;for(const r of a){const f=known(r.acc)?r.acc:null,t=known(r.to)?r.to:null;if(r.kind==='in'){if(f===id)i+=r.cents}else if(r.kind==='out'){if(f===id)o+=r.cents}else{if(f===id)o+=r.cents;if(t===id)i+=r.cents}}return{i,o}};
 function cards(){
-  const now=mine(S.y,S.m),lim=S.y+'-'+p2(S.m+1)+'-31',past=rows.filter(r=>r.date<=lim),mm=M[S.m].toLowerCase();let tot=0;
-  const tile=(a,id)=>{const p=flow(id,past),n=flow(id,now),bal=(a?.cents||0)+p.i-p.o;tot+=bal;if(!a&&!p.i&&!p.o)return null;
+  const now=mine(S.y,S.m),lim=S.y+'-'+p2(S.m+1)+'-31',past=rows.filter(r=>r.date<=lim),mm=M[S.m].toLowerCase(),wal=[];let tot=0;
+  const tile=(a,id)=>{const p=flow(id,past),n=flow(id,now),bal=(a?.cents||0)+p.i-p.o;tot+=bal;if(!a&&!p.i&&!p.o)return null;if(a||bal)wal.push([a,bal]);
     const line=(t,v,c)=>el('span','',t,el('em','num '+c,eur(v))),b=el(a?'button':'div','acc',el('b','',a?a.desc:'Senza carta'),el('strong','num',eur(bal)),line('Entrati a '+mm,n.i,''),line('Usciti a '+mm,n.o,''));
     if(a)paint(b,colOf(a));else{b.style.setProperty('--c1','#48484a');b.style.setProperty('--c2','#2c2c2e')}
     b.insertAdjacentHTML('beforeend',a?.id==='cash'?'<svg viewBox="0 0 40 30" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="36" height="20" rx="4"/><circle cx="20" cy="15" r="5"/><path d="M8 15h.01M32 15h.01" stroke-width="3" stroke-linecap="round"/></svg>':a?'<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="1" width="38" height="28" rx="6" fill="#f0cf86"/><path d="M1 11h12v8H1M39 11H27v8h12M13 1v28M27 1v28" fill="none" stroke="#8a6a24" stroke-width="1.500"/></svg>':'');
     if(a)b.onclick=()=>openAcc(a);return b};
   $('accs').replaceChildren(...[...accs.map(a=>tile(a,a.id)),tile(null,null)].filter(Boolean));
+  // Barra del riepilogo: una parte per ogni saldo positivo, con il colore della carta.
+  const tint=(e,a)=>e.style.setProperty('--c1',a?COL[colOf(a)][0]:'#6b6b70');
+  $('wt').textContent='Contanti e carte a fine '+mm;
+  $('wbar').replaceChildren(...wal.filter(w=>w[1]>0).map(([a,v])=>{const i=el('i');i.style.flex=v+' 1 0';tint(i,a);return i}));
+  $('wlist').replaceChildren(...wal.map(([a,v])=>{const c=el('span');c.innerHTML=svg(a?.id==='cash'?'M3 6h18v12H3zM12 9.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5M6 12h.01M18 12h.01':'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M7 15h3');tint(c,a);return el('div','wr',c,el('b','',a?a.desc:'Senza carta'),el('strong','num',eur(v)))}));
   $('ct').textContent=`Totale a fine ${mm} ${S.y}`;$('ctot').textContent=eur(tot);
   $('mvs').replaceChildren(...now.filter(r=>r.kind==='mv').sort((x,y)=>x.date<y.date?1:-1).map(r=>{const b=el('button','row wi',tileIc('mv',''),el('b','',(aname(r.acc)||'Senza carta')+' → '+(aname(r.to)||'Senza carta')),el('span','num',eur(r.cents)),el('small','',+r.date.slice(8)+' '+mm+' · Spostamento'));b.onclick=()=>open('mv',r);return b}));
 }
@@ -360,7 +369,7 @@ const sw=navigator.serviceWorker;if(sw&&!sw.controller)sw.register('sw.js').catc
 $('upd').onclick=async()=>{const say=t=>$('upt').textContent=t;if(!sw?.controller)return say('Chiudi e riapri l’app con internet attivo, poi riprova.');
   $('upd').disabled=true;say('Controllo…');
   const r=await new Promise(ok=>{const c=new MessageChannel(),t=setTimeout(()=>ok('errore'),20000);c.port1.onmessage=e=>{clearTimeout(t);ok(e.data)};sw.controller.postMessage('aggiorna',[c.port2])});
-  if(r==='nuovo'){say('Aggiornata. Riapro l’app…');setTimeout(()=>location.reload(),900)}else{$('upd').disabled=false;say(r==='uguale'?'Hai già l’ultima versione (9).':'Non riesco a controllare. Serve internet.')}};
+  if(r==='nuovo'){say('Aggiornata. Riapro l’app…');setTimeout(()=>location.reload(),900)}else{$('upd').disabled=false;say(r==='uguale'?'Hai già l’ultima versione (10).':'Non riesco a controllare. Serve internet.')}};
 }
 </script>
 </body></html>
