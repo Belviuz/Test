@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it" data-th="blu"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yNwVlrjFfz5SNhXYoutCQqwGKIfgYhtezJEVgSM7V1w='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SQEgexzwySqBTP2+wKSx2FqMRT+Aq/MP3OPYgQzjsXE='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La mia contabilità</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
@@ -52,6 +52,8 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .add{background:var(--up);border-radius:22px;padding:0 18px;font-weight:600}
 .row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line);min-height:60px;align-items:center}
 .row.wi{grid-template-columns:42px 1fr auto;column-gap:14px}.row.wi .ic{grid-row:1/3}.row.wi small{grid-column:2/-1}
+.row.tx{grid-template-columns:30px 1fr auto;column-gap:12px;min-height:46px;padding:7px 0;font-size:16px}.row.tx .ic{grid-row:auto;width:30px;height:30px;border-radius:9px}.row.tx .ic svg{width:17px;height:17px}.row.tx i{font-style:normal;font-weight:400;font-size:14px;color:var(--dim);white-space:nowrap;margin-left:8px}
+.row.lo{grid-template-columns:34px 1fr auto;padding:8px 0;min-height:0;row-gap:0;font-size:16px}.row.lo .ic{width:34px;height:34px;border-radius:10px}.row.lo .ic svg{width:19px;height:19px}.row.lo .bar{height:4px;margin-top:5px}
 .row b{font-weight:500;overflow-wrap:anywhere}.row .num{font-weight:600}.row small{grid-column:1/-1;font-size:14px;color:var(--dim)}
 .empty{padding:14px 0;border-top:1px solid var(--line)}
 </style>
@@ -150,7 +152,7 @@ form input:not([type=checkbox]){width:100%;min-height:54px;border:0;border-radiu
 <section class="box"><h3>Tema</h3><div class="ths" id="ths"></div></section>
 <section class="box"><h3>Backup</h3><p class="dim" style="margin:6px 0 14px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia in File o iCloud.</p>
 <div class="btns"><button type="button" class="add" id="exp">Salva una copia</button><button type="button" class="add" id="imp">Ripristina</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
-<section class="box"><h3>Aggiornamenti</h3><p class="dim" id="upt" role="status" style="margin:6px 0 14px">Versione 13. L’app cambia solo quando lo chiedi tu.</p><button type="button" class="add" id="upd">Cerca aggiornamenti</button></section>
+<section class="box"><h3>Aggiornamenti</h3><p class="dim" id="upt" role="status" style="margin:6px 0 14px">Versione 14. L’app cambia solo quando lo chiedi tu.</p><button type="button" class="add" id="upd">Cerca aggiornamenti</button></section>
 </div></dialog>
 <dialog id="lsheet" aria-labelledby="lst"><div style="display:grid;gap:14px">
 <div class="head" style="margin:0"><h2 id="lst">Voci fisse</h2><button type="button" class="add" id="lclose">Fine</button></div>
@@ -243,7 +245,7 @@ function cards(){
   $('wlist').replaceChildren(...wal.map(([a,v])=>{const c=el('i');c.innerHTML=svg(a?.id==='cash'?'M3 6h18v12H3zM12 9.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5M6 12h.01M18 12h.01':'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M7 15h3');c.style.setProperty('--c1',a?COL[colOf(a)][0]:'#6b6b70');return el('span','wi1 num',c,short(v))}));
   $('wt').textContent=short(tot);$('wlist').classList.toggle('more',$('wlist').scrollWidth>$('wlist').clientWidth+1);$('wal').setAttribute('aria-label',wal.map(([a,v])=>(a?a.desc:'Senza carta')+' '+eur(v)).join(', ')+', totale '+eur(tot)+'. Apri le carte');
   $('ct').textContent=`Totale a fine ${mm} ${S.y}`;$('ctot').textContent=eur(tot);
-  $('mvs').replaceChildren(...now.filter(r=>r.kind==='mv').sort((x,y)=>x.date<y.date?1:-1).map(r=>{const b=el('button','row wi',tileIc('mv',''),el('b','',(aname(r.acc)||'Senza carta')+' → '+(aname(r.to)||'Senza carta')),el('span','num',eur(r.cents)),el('small','',+r.date.slice(8)+' '+mm+' · Spostamento'));b.onclick=()=>open('mv',r);return b}));
+  $('mvs').replaceChildren(...now.filter(r=>r.kind==='mv').sort((x,y)=>x.date<y.date?1:-1).map(r=>{const b=el('button','row wi tx',tileIc('mv',''),el('b','',(aname(r.acc)||'Senza carta')+' → '+(aname(r.to)||'Senza carta'),el('i','',+r.date.slice(8)+' '+M[S.m].slice(0,3).toLowerCase())),el('span','num',eur(r.cents)));b.onclick=()=>open('mv',r);return b}));
 }
 function pickAcc(){
   $('at1').textContent=kind==='in'?'Ricevuto su':kind==='mv'?'Da':'Pagato con';$('tow').hidden=kind!=='mv';
@@ -260,13 +262,13 @@ function toast(t,fn){clearTimeout(tid);$('tt').textContent=t;$('tu').hidden=!fn;
 
 function list(box,k){
   const a=mine(S.y,S.m).filter(r=>r.kind===k).sort((x,y)=>!!y.noday-!!x.noday||(x.date<y.date?1:x.date>y.date?-1:x.id<y.id?-1:1));
-  box.replaceChildren(...(a.length?a.map(r=>{const b=el('button','row wi',tileIc(k,r.desc),el('b','',r.desc||(k==='in'?'Entrata':'Spesa')),el('span','num '+k,eur(r.cents)),el('small','',(aname(r.acc)?aname(r.acc)+' · ':'')+(r.noday?(k==='in'?'Entrata fissa':'Spesa fissa'):+r.date.slice(8)+' '+M[S.m].toLowerCase()+(r.fixed?' · Fissa':''))));b.onclick=()=>open(k,r);return b}):[el('p','empty dim',!ready?'Carico i dati…':k==='in'?'Nessuna entrata in questo mese.':'Nessuna spesa in questo mese.')]));
+  box.replaceChildren(...(a.length?a.map(r=>{const b=el('button','row wi tx',tileIc(k,r.desc),el('b','',r.desc||(k==='in'?'Entrata':'Spesa'),...(r.noday?[]:[el('i','',+r.date.slice(8)+' '+M[S.m].slice(0,3).toLowerCase())])),el('span','num '+k,eur(r.cents)));b.onclick=()=>open(k,r);return b}):[el('p','empty dim',!ready?'Carico i dati…':k==='in'?'Nessuna entrata in questo mese.':'Nessuna spesa in questo mese.')]));
 }
 // Spese raggruppate per nome, dalla più alta, con la quota sul totale.
 function group(box,a){
   const g={};a=a.filter(r=>r.kind==='out');a.forEach(r=>{const k='_'+low(r.desc);(g[k]??={d:r.desc||'Altre spese',c:0,n:0}).c+=r.cents;g[k].n++});
   const t=sum(a);box.replaceChildren(...(t?Object.values(g).sort((p,q)=>q.c-p.c).map(f=>{const i=el('i'),q=f.c/t*100;i.style.cssText=`width:${q}%;background:${icon('out',f.d)[1]}`;
-    return el('div','row wi',tileIc('out',f.d),el('b','',f.d),el('span','num',eur(f.c)),el('small','',(q<1?'Meno dell’1':Math.round(q))+'% del totale · '+(f.n===1?'1 spesa':f.n+' spese')),el('span','bar',i))}):[el('p','empty dim','Nessuna spesa registrata.')]));
+    return el('div','row wi lo',tileIc('out',f.d),el('b','',f.d),el('span','num',eur(f.c)),el('small','',(q<1?'Meno dell’1':Math.round(q))+'% del totale · '+(f.n===1?'1 spesa':f.n+' spese')),el('span','bar',i))}):[el('p','empty dim','Nessuna spesa registrata.')]));
 }
 function draw(){
   const year=M.map((_,m)=>calc(mine(S.y,m))),w=$('chart').clientWidth,h=220;if(!w)return;
@@ -397,7 +399,7 @@ const sw=navigator.serviceWorker;if(sw&&!sw.controller)sw.register('sw.js').catc
 $('upd').onclick=async()=>{const say=t=>$('upt').textContent=t;if(!sw?.controller)return say('Chiudi e riapri l’app con internet attivo, poi riprova.');
   $('upd').disabled=true;say('Controllo…');
   const r=await new Promise(ok=>{const c=new MessageChannel(),t=setTimeout(()=>ok('errore'),20000);c.port1.onmessage=e=>{clearTimeout(t);ok(e.data)};sw.controller.postMessage('aggiorna',[c.port2])});
-  if(r==='nuovo'){say('Aggiornata. Riapro l’app…');setTimeout(()=>location.reload(),900)}else{$('upd').disabled=false;say(r==='uguale'?'Hai già l’ultima versione (13).':'Non riesco a controllare. Serve internet.')}};
+  if(r==='nuovo'){say('Aggiornata. Riapro l’app…');setTimeout(()=>location.reload(),900)}else{$('upd').disabled=false;say(r==='uguale'?'Hai già l’ultima versione (14).':'Non riesco a controllare. Serve internet.')}};
 }
 </script>
 </body></html>
